@@ -100,12 +100,13 @@ async function find() {
       element("p", "The most similar training rows share none of the symptoms you ticked. Add more symptoms and try again."),
       element("p", "The model only knows 41 labels, and this says nothing about what you have.", "small"));
   } else {
-    show(data.prediction,
-      element("p", "Closest match in the training data"),
+    // Not the bare name of a condition as a headline: that would read like a diagnosis.
+    show(`Closest label: ${data.prediction}`,
+      element("p", "The closest match in the training data, not a diagnosis."),
       marks(data.neighbours, data.of),
       element("p", `${data.neighbours} of the ${data.of} nearest training rows had this label.`, "lead"),
       element("p", "Ties are common and are broken arbitrarily.", "small"),
-      element("p", "The model only knows 41 labels, so the closest one can still be wrong. It is not a diagnosis.", "small"));
+      element("p", "The model only knows 41 labels, so the closest one can still be wrong.", "small"));
   }
 }
 

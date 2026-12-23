@@ -11,7 +11,7 @@ test('tick, remove a chip, find the closest match, close the sheet', async ({ pa
   await expect(page.getByRole('checkbox', { name: 'Nausea' })).not.toBeChecked();
 
   await find(page);
-  await expect(sheet(page).getByRole('heading')).toHaveText('Urinary tract infection');
+  await expect(sheet(page).getByRole('heading')).toHaveText('Closest label: Urinary tract infection');
   await expect(sheet(page).getByRole('heading')).toBeFocused();
   const text = await sheet(page).innerText();
   const shared = Number(text.match(/(\d+) of the 10 nearest training rows had this label/)[1]);
