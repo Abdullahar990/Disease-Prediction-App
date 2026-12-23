@@ -1,10 +1,11 @@
 import json
+import re
 import unittest
 import warnings
 
 import numpy as np
 
-from app import app, display_name, model, symptom_list
+from app import BASE, app, display_name, model, symptom_list
 
 LABELS = {
     "(Vertigo) Paroxysmal Positional Vertigo", "AIDS", "Acne", "Alcoholic hepatitis", "Allergy",
@@ -39,6 +40,29 @@ class AppTest(unittest.TestCase):
         self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
+
+    def test_groups_hold_every_symptom_exactly_once(self):
+        groups = json.loads((BASE / "groups.json").read_text())
+        grouped = [s for names in groups.values() for s in names]
+        self.assertEqual(sorted(grouped), sorted(symptom_list))
+
+    def test_page_lists_every_symptom_as_a_checkbox(self):
+        page = self.client.get("/").text
+        self.assertEqual(sorted(re.findall(r'type="checkbox" name="symptom" value="([^"]+)"', page)),
+                         sorted(symptom_list))
+        for name in ["Fluid overload", "Extramarital contacts", "Skin scarring", "Foul smell of urine"]:
+            self.assertIn(f"<span>{name}</span>", page)
+
+    def test_scripts_are_files_and_inline_scripts_are_blocked(self):
+        response = self.client.get("/")
+        self.assertIn("script-src 'self';", response.headers["Content-Security-Policy"])
+        self.assertNotRegex(response.text, r"<script(?![^>]*\bsrc=)|\son[a-z]+=")
+        for path in ["/app.js", "/theme.js", "/glass.js", "/glass.css", "/app.css", "/inter.woff2", "/og.png"]:
+            with self.subTest(path=path), self.client.get(path) as file:
+                self.assertEqual(file.status_code, 200)
+
+    def test_predict_still_refuses_get(self):
+        self.assertEqual(self.client.get("/predict").status_code, 405)
 
     def test_valid_prediction(self):
         response = self.predict(["bladder_discomfort", "foul_smell_of urine", "continuous_feel_of_urine"])

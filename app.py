@@ -1,18 +1,20 @@
 import json
+import re
 import warnings
 from pathlib import Path
 
 import joblib
 import numpy as np
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 BASE = Path(__file__).parent
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 model = joblib.load(BASE / "model_filtered.pkl")
 symptom_list = json.loads((BASE / "features.json").read_text())
+groups = json.loads((BASE / "groups.json").read_text())  # how the page lists them
 
 # The model was fitted on a DataFrame; we pass plain lists in the same column order.
 warnings.filterwarnings("ignore", message="X does not have valid feature names")
@@ -30,14 +32,27 @@ SPELLING = {
     "hepatitis A": "Hepatitis A",
 }
 
+# Display names that the underscore rule in readable() would get wrong.
+NAMES = {
+    "fluid_overload.1": "Fluid overload",
+    "extra_marital_contacts": "Extramarital contacts",
+    "scurring": "Skin scarring",
+}
+
+# style-src keeps 'unsafe-inline' for the style elements the browser tests add.
 CSP = (
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 )
 
 
 def display_name(label):
     return SPELLING.get(label, label).strip()
+
+
+def readable(symptom):
+    text = NAMES.get(symptom) or re.sub(r"[_\s]+", " ", symptom)
+    return text[0].upper() + text[1:]
 
 
 def error(message, status=400):
@@ -61,7 +76,15 @@ def too_large(_):
 
 @app.route("/")
 def index():
-    return render_template("index.html", symptom_list=symptom_list)
+    return render_template("index.html", groups={
+        title: [(s, readable(s)) for s in names] for title, names in groups.items()
+    })
+
+
+# Vercel serves public/ from "/" by itself; this does the same when run locally.
+@app.route("/<any('app.css', 'app.js', 'glass.css', 'glass.js', 'theme.js', 'inter.woff2', 'og.png'):name>")
+def public_file(name):
+    return send_from_directory(BASE / "public", name)
 
 
 @app.route("/predict", methods=["POST"])

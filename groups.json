@@ -1,0 +1,10 @@
+{
+  "Head, senses and mind": ["dizziness", "spinning_movements", "loss_of_balance", "unsteadiness", "altered_sensorium", "coma", "lack_of_concentration", "visual_disturbances", "watering_from_eyes", "loss_of_smell", "depression", "irritability"],
+  "Muscles, joints and neck": ["joint_pain", "knee_pain", "hip_joint_pain", "neck_pain", "stiff_neck", "swelling_joints", "movement_stiffness", "muscle_pain", "muscle_weakness", "weakness_in_limbs", "weakness_of_one_body_side", "painful_walking"],
+  "Chest and breathing": ["breathlessness", "chest_pain", "palpitations", "mucoid_sputum", "rusty_sputum", "blood_in_sputum"],
+  "Stomach and bowel": ["nausea", "loss_of_appetite", "increased_appetite", "excessive_hunger", "belly_pain", "distention_of_abdomen", "stomach_bleeding", "passage_of_gases", "internal_itching", "diarrhoea", "bloody_stool", "pain_in_anal_region", "irritation_in_anus"],
+  "Urine and periods": ["bladder_discomfort", "foul_smell_of urine", "continuous_feel_of_urine", "spotting_ urination", "polyuria", "abnormal_menstruation"],
+  "Skin and nails": ["yellowish_skin", "red_spots_over_body", "dischromic _patches", "pus_filled_pimples", "blackheads", "scurring", "skin_peeling", "silver_like_dusting", "small_dents_in_nails", "inflammatory_nails", "blister", "red_sore_around_nose", "yellow_crust_ooze"],
+  "Swelling, veins and whole body": ["swelled_lymph_nodes", "swollen_legs", "swollen_blood_vessels", "prominent_veins_on_calf", "fluid_overload.1", "obesity", "toxic_look_(typhos)"],
+  "Personal and medical history": ["family_history", "history_of_alcohol_consumption", "receiving_blood_transfusion", "receiving_unsterile_injections", "extra_marital_contacts"]
+}
