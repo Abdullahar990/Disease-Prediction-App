@@ -169,7 +169,7 @@
     const selected = chosen().map((box) => box.value);
     if (!selected.length) return;
     const request = ++latest;
-    submit.disabled = true;
+    submit.setAttribute("aria-disabled", "true");
     submit.textContent = "Finding closest match...";
     show("loading", ["Finding the closest match..."]);
     let response, data;
@@ -184,7 +184,7 @@
       response = null;
     }
     if (request !== latest) return;
-    submit.disabled = false;
+    submit.removeAttribute("aria-disabled");
     submit.textContent = "Find closest match";
     if (!response) {
       show("error", [navigator.onLine
@@ -192,13 +192,17 @@
         : "You are offline. Reconnect and try again."]);
     } else if (response.status >= 400 && response.status < 500) {
       show("error", [data?.error || "The request was rejected. Reload the page and try again."]);
-    } else if (!response.ok || !data?.prediction) {
+    } else if (!response.ok || !data || data.prediction === undefined) {
       show("error", ["The server had a problem. Please try again in a moment."]);
+    } else if (data.prediction === null) {
+      show("success",
+        ["No clear match", "match"],
+        ["The most similar training rows share none of the symptoms you ticked. Add more symptoms and try again."]);
     } else {
       show("success",
         [`Closest match in the training data: ${data.prediction}`, "match"],
-        [`${data.neighbours} of the ${data.of} most similar training rows had this label.`],
-        ["The model always returns one of 41 labels, even when none of them fits."]);
+        [`${data.neighbours} of the ${data.of} nearest training rows had this label. Ties are broken arbitrarily.`],
+        ["The model only knows 41 labels, so the closest one can still be wrong."]);
     }
   });
 </script>

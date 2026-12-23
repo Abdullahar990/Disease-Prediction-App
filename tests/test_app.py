@@ -2,7 +2,9 @@ import json
 import unittest
 import warnings
 
-from app import app, model, symptom_list
+import numpy as np
+
+from app import app, display_name, model, symptom_list
 
 LABELS = {
     "(Vertigo) Paroxysmal Positional Vertigo", "AIDS", "Acne", "Alcoholic hepatitis", "Allergy",
@@ -39,7 +41,7 @@ class AppTest(unittest.TestCase):
         self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
 
     def test_valid_prediction(self):
-        response = self.predict(["joint_pain", "nausea"])
+        response = self.predict(["bladder_discomfort", "foul_smell_of urine", "continuous_feel_of_urine"])
         self.assertEqual(response.status_code, 200)
         self.assertIn(response.json["prediction"], LABELS)
         self.assertIn(response.json["neighbours"], range(1, 11))
@@ -49,13 +51,24 @@ class AppTest(unittest.TestCase):
     def test_duplicates_are_collapsed(self):
         self.assertEqual(self.predict(["nausea"] * 3).json, self.predict(["nausea"]).json)
 
-    def test_every_symptom_gives_a_known_label(self):
-        for symptom in symptom_list:
+    def test_a_label_is_only_shown_when_its_rows_share_a_ticked_symptom(self):
+        names = {display_name(c): i for i, c in enumerate(model.classes_)}
+        shown = 0
+        for i, symptom in enumerate(symptom_list):
             with self.subTest(symptom=symptom):
-                self.assertIn(self.predict([symptom]).json["prediction"], LABELS)
+                label = self.predict([symptom]).json["prediction"]
+                if label is not None:
+                    shown += 1
+                    rows = np.asarray(model._fit_X)[model._y == names[label]]
+                    self.assertGreater(rows[:, i].sum(), 0)
+        self.assertGreater(shown, 0)
+
+    def test_no_clear_match(self):
+        response = self.predict(["nausea"])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {"prediction": None})
 
     def test_all_labels_are_cleaned(self):
-        from app import display_name
         self.assertEqual({display_name(c) for c in model.classes_}, LABELS)
 
     def test_bad_symptoms(self):

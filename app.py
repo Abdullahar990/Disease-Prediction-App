@@ -3,6 +3,7 @@ import warnings
 from pathlib import Path
 
 import joblib
+import numpy as np
 from flask import Flask, jsonify, render_template, request
 
 BASE = Path(__file__).parent
@@ -15,6 +16,10 @@ symptom_list = json.loads((BASE / "features.json").read_text())
 
 # The model was fitted on a DataFrame; we pass plain lists in the same column order.
 warnings.filterwarnings("ignore", message="X does not have valid feature names")
+
+# For each label: which symptoms appear in at least one of its training rows. With few
+# symptoms ticked, the nearest rows can share none of them, and such a label is meaningless.
+label_symptoms = [np.asarray(model._fit_X)[model._y == i].any(axis=0) for i in range(len(model.classes_))]
 
 # Display spelling only; the model keeps its own class names.
 SPELLING = {
@@ -79,6 +84,8 @@ def predict():
     vector = [int(s in selected) for s in symptom_list]
     probabilities = model.predict_proba([vector])[0]
     best = probabilities.argmax()
+    if not label_symptoms[best][np.array(vector, dtype=bool)].any():
+        return jsonify({"prediction": None})
     return jsonify({
         "prediction": display_name(model.classes_[best]),
         "neighbours": round(float(probabilities[best]) * model.n_neighbors),
