@@ -6,7 +6,9 @@ A student machine learning demo. You tick symptoms and a k-nearest neighbours (K
 
 Live: https://abdullah-disease-demo.vercel.app
 
-![Symptom picker with an example selected](public/og.png)
+![Symptom list in three columns with an example selected in the bar at the bottom](public/og.png)
+
+Symptoms are grouped by body area (`groups.json`) and can be searched. Ticked ones collect in a bar at the bottom, and the answer opens in a sheet showing how many of the 10 nearest rows had that label. Light and dark follow the system until you choose.
 
 ## Run it
 
@@ -18,7 +20,14 @@ python3.12 -m venv .venv
 .venv/bin/python -m flask --app app run
 ```
 
-Tests: `.venv/bin/python -m unittest discover -s tests -v`
+## Tests
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+npm install && npx playwright test   # browser tests, need Node and Google Chrome
+```
+
+GitHub Actions also runs the browser tests in Chromium, Firefox and WebKit at 390 and 1440 px, and Lighthouse. Icon and font licences are in `CREDITS.md`.
 
 ## How the model works
 
