@@ -6,6 +6,8 @@ A student machine learning demo. You tick symptoms and a k-nearest neighbours (K
 
 Live: https://abdullah-disease-demo.vercel.app
 
+![Symptom picker with an example selected](public/og.png)
+
 ## Run it
 
 Needs Python 3.12.
