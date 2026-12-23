@@ -50,7 +50,8 @@ test('the notice stays in view and the bars cover neither it nor the last rows',
     const bottom = await page.locator('#bar').boundingBox();
     const last = await page.locator('.group label').last().boundingBox();
     const link = await page.getByRole('contentinfo').boundingBox();
-    expect(top.y - (n.y + n.height), `${width}px top gap`).toBeGreaterThanOrEqual(10);
+    // Rounded to 0.01 px: Firefox reports this 10 px gap as 9.999998.
+    expect(Number((top.y - (n.y + n.height)).toFixed(2)), `${width}px top gap`).toBeGreaterThanOrEqual(10);
     expect(bottom.y, `${width}px last row`).toBeGreaterThanOrEqual(last.y + last.height);
     expect(bottom.y, `${width}px footer`).toBeGreaterThanOrEqual(link.y + link.height);
   }
