@@ -1,4 +1,5 @@
-/* glass-kit tests 1.1.0. Master copy: ui-kit/tests/checks.mjs
+/* glass-kit tests 1.1.1. Master copy: ui-kit/tests/checks.mjs
+   1.1.1: expectBlur reads the style in Firefox and WebKit, whose screenshots leave backdrop-filter out.
    1.1.0: expectBlur, expectScrollbars and expectNoticeClear are new. expectGlassContrast also runs expectBlur.
    1.0.5: text that cannot be seen (clipped by a scroller, or behind a sticky part of the glass) is not measured.
    Fields are measured where their text is, not over their border, corners or the date picker icon.
@@ -80,6 +81,14 @@ export async function expectBlur(page, selector) {
   const glass = page.locator(selector).first();
   await expect(glass).toBeVisible();
   await settle(page);
+  // Playwright's screenshots in Firefox and WebKit are painted without backdrop-filter: they show sharp stripes where
+  // a screen recording of the same page shows them blurred. So there the style must hold a real blur and no lens.
+  if (page.context().browser().browserType().name() !== 'chromium') {
+    const filter = await glass.evaluate((el) => getComputedStyle(el).backdropFilter || getComputedStyle(el).webkitBackdropFilter);
+    expect(parseFloat(filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0), `${selector}: blur in "${filter}"`).toBeGreaterThanOrEqual(5);
+    expect(filter).not.toContain('url(');
+    return;
+  }
   const through = await glass.evaluate((el) => {
     const lens = [...document.querySelectorAll('body > svg filter[id^=lens]')].map((f) => [f, f.parentNode]);
     lens.forEach(([f]) => f.remove());
