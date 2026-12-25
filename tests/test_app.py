@@ -41,6 +41,13 @@ class AppTest(unittest.TestCase):
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
 
+    def test_unknown_address_gets_a_page_with_the_notice_and_a_way_back(self):
+        response = self.client.get("/nothing-here")
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("Student machine learning demo. Not medical advice.", response.text)
+        self.assertIn('<a class="btn btn-primary" href="/">', response.text)
+        self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
+
     def test_groups_hold_every_symptom_exactly_once(self):
         groups = json.loads((BASE / "groups.json").read_text())
         grouped = [s for names in groups.values() for s in names]

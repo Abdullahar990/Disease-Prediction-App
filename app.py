@@ -74,6 +74,11 @@ def too_large(_):
     return error("The request is too large.", 413)
 
 
+@app.errorhandler(404)
+def not_found(_):
+    return render_template("404.html"), 404
+
+
 @app.route("/")
 def index():
     return render_template("index.html", groups={
