@@ -144,5 +144,5 @@ const sizes = new ResizeObserver((entries) => {
   }
 });
 document.querySelectorAll("[data-size]").forEach((el) => sizes.observe(el));
-update(); // a browser may restore ticks on reload
+addEventListener("pageshow", update); // a browser may restore ticks on reload and after Back
 initRefraction();

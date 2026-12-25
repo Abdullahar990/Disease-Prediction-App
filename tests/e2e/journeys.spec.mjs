@@ -57,3 +57,12 @@ test('the dark switch is remembered', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('Back brings the chosen symptoms and their bar back', async ({ page }) => {
+  await page.goto('/');
+  await tick(page, 'Nausea');
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(page.getByRole('checkbox', { name: 'Nausea' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Find closest match' })).toBeVisible();
+});
