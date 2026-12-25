@@ -74,3 +74,44 @@ test('links answer', async ({ page, request }) => {
   await page.goto('/');
   await expectLinks(page, request);
 });
+
+test('bar and cards share both edges, and all text starts on one line', async ({ page }) => {
+  await page.goto('/');
+  await tick(page, 'Nausea');
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    const edges = await page.evaluate(() => {
+      const box = (s) => [...document.querySelectorAll(s)].map((el) => el.getBoundingClientRect());
+      const span = (rects) => [Math.min(...rects.map((r) => r.left)), Math.max(...rects.map((r) => r.right))];
+      const textLeft = (s) => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(s));
+        return range.getBoundingClientRect().left;
+      };
+      return {
+        outer: { cards: span(box('.group')), topbar: span(box('.topbar')), bottombar: span(box('#bar')) },
+        text: Object.fromEntries(['h1', '.intro p', '.group h2', 'footer p'].map((s) => [s, textLeft(s)])),
+        icon: box('.topbar > .icon')[0].left,
+      };
+    });
+    const [left, right] = edges.outer.cards;
+    for (const [name, [l, r]] of Object.entries(edges.outer)) {
+      expect(Math.abs(l - left), `${width}px left edge of ${name}`).toBeLessThan(1);
+      expect(Math.abs(r - right), `${width}px right edge of ${name}`).toBeLessThan(1);
+    }
+    for (const [name, x] of Object.entries({ ...edges.text, icon: edges.icon })) {
+      expect(Math.abs(x - (left + 20)), `${width}px "${name}" starts ${x - left}px inside the cards`).toBeLessThan(1);
+    }
+  }
+});
+
+test('the search placeholder fits its field on the narrowest phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  const [text, room] = await page.getByRole('searchbox').evaluate((el) => {
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = getComputedStyle(el).font;
+    return [pen.measureText(el.placeholder).width, el.clientWidth];
+  });
+  expect(text).toBeLessThanOrEqual(room);
+});

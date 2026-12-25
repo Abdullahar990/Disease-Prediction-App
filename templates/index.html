@@ -18,7 +18,7 @@
 {# Icons: Lucide #}
 {% set close_icon %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>{% endset %}
 <div class="top" data-size="top">
-  <p class="notice" data-size="notice">Student machine learning demo. Not medical advice. If you feel unwell, contact a doctor or local emergency services.</p>
+  <p class="notice" data-notice>Student machine learning demo. Not medical advice. If you feel unwell, contact a doctor or local emergency services.</p>
   <header class="topbar glass" data-refract>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg>
     <span class="name">Symptom classifier</span>
@@ -67,32 +67,36 @@
 </footer>
 <template id="cross">{{ close_icon }}</template>
 <dialog class="sheet glass" id="result" aria-labelledby="result-title" data-refract>
-  <div class="sheet-head">
-    <h2 id="result-title" tabindex="-1" autofocus></h2>
-    <button type="button" class="icon-btn close" aria-label="Close">{{ close_icon }}</button>
+  <div class="sheet-scroll">
+    <div class="sheet-head">
+      <h2 id="result-title" tabindex="-1" autofocus></h2>
+      <button type="button" class="icon-btn close" aria-label="Close">{{ close_icon }}</button>
+    </div>
+    <div class="sheet-body" id="result-body" aria-live="polite"></div>
   </div>
-  <div class="sheet-body" id="result-body" aria-live="polite"></div>
 </dialog>
 <dialog class="sheet glass" id="about" aria-labelledby="about-title" data-refract>
-  <div class="sheet-head">
-    <h2 id="about-title" tabindex="-1" autofocus>About this demo</h2>
-    <button type="button" class="icon-btn close" aria-label="Close">{{ close_icon }}</button>
-  </div>
-  <div class="sheet-body">
-    <h3>How it works</h3>
-    <p>Your ticks become a list of 74 yes and no values. A k-nearest neighbours model finds the 10 most similar training rows and returns the label most of them have. If none of that label's rows contain anything you ticked, it says there is no clear match.</p>
-    <h3>Data and limits</h3>
-    <ul>
-      <li>4,920 training rows, of which only 152 are distinct.</li>
-      <li>74 symptoms and 41 condition labels.</li>
-      <li>No accuracy figure is saved, so none is claimed.</li>
-      <li>Ties are common and are broken arbitrarily.</li>
-      <li>Nothing you select is stored.</li>
-    </ul>
-    <h3>Credits</h3>
-    <p>A student project in Python, Flask and scikit-learn. Icons from Lucide. Inter typeface by The Inter Project Authors.</p>
-    <a href="https://github.com/Abdullahar990/Disease-Prediction-App">Source code on GitHub</a>
-    <label class="switch-row">Dark appearance <input type="checkbox" class="switch" id="dark" role="switch"></label>
+  <div class="sheet-scroll">
+    <div class="sheet-head">
+      <h2 id="about-title" tabindex="-1" autofocus>About this demo</h2>
+      <button type="button" class="icon-btn close" aria-label="Close">{{ close_icon }}</button>
+    </div>
+    <div class="sheet-body">
+      <h3>How it works</h3>
+      <p>Your ticks become a list of 74 yes and no values. A k-nearest neighbours model finds the 10 most similar training rows and returns the label most of them have. If none of that label's rows contain anything you ticked, it says there is no clear match.</p>
+      <h3>Data and limits</h3>
+      <ul>
+        <li>4,920 training rows, of which only 152 are distinct.</li>
+        <li>74 symptoms and 41 condition labels.</li>
+        <li>No accuracy figure is saved, so none is claimed.</li>
+        <li>Ties are common and are broken arbitrarily.</li>
+        <li>Nothing you select is stored.</li>
+      </ul>
+      <h3>Credits</h3>
+      <p>A student project in Python, Flask and scikit-learn. Icons from Lucide. Inter typeface by The Inter Project Authors.</p>
+      <a href="https://github.com/Abdullahar990/Disease-Prediction-App">Source code on GitHub</a>
+      <label class="switch-row">Dark appearance <input type="checkbox" class="switch" id="dark" role="switch"></label>
+    </div>
   </div>
 </dialog>
 </body>

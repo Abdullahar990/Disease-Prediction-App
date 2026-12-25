@@ -1,5 +1,7 @@
 @font-face { font-family: "Inter"; src: url("/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 [hidden] { display: none !important; }
+/* One page width: the outer edge of bars and cards. Their text, and the page's, starts 20px inside it. */
+:root { --page: min(1080px, 100% - 20px); }
 html { scroll-padding: calc(var(--top, 130px) + 8px) 0 calc(var(--bar, 0px) + 24px); }
 body { margin: 0; padding-bottom: calc(var(--bar, 0px) + 24px); font-family: var(--font); line-height: 1.45; color: var(--ink); background: var(--bg); }
 h1, h2, p, ul { margin: 0; padding: 0; }
@@ -8,15 +10,15 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .top { position: sticky; top: 0; z-index: 10; pointer-events: none; }
 .top > * { pointer-events: auto; }
 .notice { padding: 6px 12px; text-align: center; font-size: .8125rem; background: var(--surface-2); border-bottom: 1px solid var(--line); }
-.topbar { display: flex; align-items: center; gap: 8px; width: min(1100px, calc(100% - 20px)); margin: 10px auto 0; padding: 6px 6px 6px 16px; border-radius: var(--pill); }
+.topbar { display: flex; align-items: center; gap: 8px; width: var(--page); margin: 10px auto 0; padding: 6px 6px 6px 20px; border-radius: var(--pill); }
 .name { font-weight: 700; white-space: nowrap; margin-right: auto; }
 .search { display: flex; align-items: center; gap: 8px; flex: 0 1 360px; min-width: 0; padding: 0 14px; border-radius: var(--pill); background: var(--glass-press); }
 .search:focus-within { outline: 3px solid var(--accent); }
 .search input { flex: 1; width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0; background: none; }
 .search input::placeholder { color: var(--ink); }
 
-main { max-width: 1100px; margin: 0 auto; padding: 0 10px; }
-.intro { padding: 40px 6px 24px; max-width: 40rem; }
+main, footer { width: var(--page); margin: 0 auto; }
+.intro { padding: 40px 20px 24px; max-width: 40rem; }
 h1 { font-size: clamp(1.75rem, 4.5vw, 2.75rem); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
 .intro p { margin: 12px 0 16px; color: var(--ink-2); font-size: 1.0625rem; }
 form { scroll-margin-top: 0; }
@@ -29,11 +31,11 @@ form { scroll-margin-top: 0; }
 .group input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .group span { min-width: 0; overflow-wrap: anywhere; }
 #no-match { padding: 32px 16px; text-align: center; border-radius: var(--r-card); background: var(--surface); }
-footer { padding: 16px; text-align: center; font-size: .875rem; color: var(--ink-2); }
-footer a { display: inline-block; padding: 12px; color: var(--ink); }
+footer { padding: 16px 20px; font-size: .875rem; color: var(--ink-2); }
+footer a { display: inline-block; padding: 12px 0; color: var(--ink); }
 
 /* .glass sets position: relative, so the class is doubled here. */
-.bottombar.glass { position: fixed; z-index: 10; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); width: min(1100px, calc(100% - 20px)); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px; border-radius: 30px; }
+.bottombar.glass { position: fixed; z-index: 10; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); width: var(--page); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px; border-radius: 30px; }
 #chips { display: flex; flex: 1 1 320px; gap: 6px; min-width: 0; padding: 3px 24px 3px 3px; overflow-x: auto; mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); list-style: none; scrollbar-width: none; }
 .chip { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 16px; border-radius: var(--pill); background: var(--glass-press); white-space: nowrap; }
 .chip .icon { width: 16px; height: 16px; }
@@ -41,14 +43,13 @@ footer a { display: inline-block; padding: 12px; color: var(--ink); }
 #count { margin-right: auto; padding: 0 10px; font-weight: 600; white-space: nowrap; }
 .actions .btn { padding: 0 16px; }
 
-/* Sheets leave the notice in view. */
-.sheet.glass { position: fixed; top: var(--notice, 0px); max-height: calc(100dvh - var(--notice, 0px) - 24px); color: var(--ink); }
+.sheet.glass { color: var(--ink); }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 0 4px 14px; }
 .sheet .close { flex: none; }
-.sheet h2 { padding-top: 8px; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.015em; outline: 0; }
+.sheet h2 { padding-top: 8px; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.015em; outline: 0; text-wrap: balance; }
 .sheet h3 { margin: 16px 0 4px; font-size: 1rem; }
-.sheet-body { padding: 4px 14px 12px; }
-.sheet-body p { margin: 8px 0; }
+.sheet-body { padding: 4px 14px 12px; overflow-wrap: anywhere; }
+.sheet-body p { margin: 8px 0; text-wrap: pretty; }
 .sheet-body li { margin: 4px 0; }
 .sheet-body ul { padding-left: 20px; }
 .sheet-body a { display: inline-block; padding: 12px 0; color: var(--ink); }
@@ -62,13 +63,17 @@ footer a { display: inline-block; padding: 12px; color: var(--ink); }
 @media (forced-colors: active) { .marks span { border: 2px solid CanvasText; } .marks .on { background: CanvasText; } }
 
 @media (max-width: 620px) {
-  .topbar { padding-left: 12px; }
   .topbar .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .search { flex: 1; }
   .intro { padding-top: 24px; }
   #chips, .actions { flex-basis: 100%; }
 }
 @media (max-width: 359px) {
+  .search { gap: 6px; padding: 0 8px; }
   .actions { flex-wrap: wrap; }
   .actions .btn-primary { flex: 1 0 100%; }
 }
+
+.lost { padding: 40px 20px; max-width: 40rem; }
+.lost p { margin: 12px 0 16px; color: var(--ink-2); }
+.btn { text-decoration: none; }
